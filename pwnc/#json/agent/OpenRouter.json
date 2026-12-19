@@ -1,0 +1,226 @@
+{
+    "url": "%endpoint%",
+
+    "header": {
+        "content-type": "application/json",
+        "[authorization]": "%authorization%",
+        "[http-referer]": "%referer%",
+        "[x-openrouter-title]": "%title%"
+    },
+
+    "request": {
+        "model": "%model%",
+        "[max_tokens]": "%max_tokens%",
+        "[temperature]": "%temperature%",
+        "[reasoning]": {"[effort]": "%reasoning_effort%"},
+        "[provider]": {"[only]": ["%provider%"]},
+        "[cache_control]": {"type": "ephemeral"},
+        "[modalities]": ["%output_image%", "%output_text%"],
+        "[image_config]": {"[aspect_ratio]": "%aspect_ratio%", "[image_size]": "%image_size%"},
+        "messages": "%message%",
+        "[tools]": "%tool%"
+    },
+
+    "user": {
+        "role": "user",
+        "content": "%text%"
+    },
+
+    "assistant": "%reply%",
+
+    "tool": {
+        "type": "function",
+        "function": {
+            "name": "%name%",
+            "description": "%description%",
+            "parameters": "%schema%"
+        }
+    },
+
+    "text": {
+        "user": "content",
+        "assistant": "content",
+        "system": "content",
+        "result": "content",
+        "reasoning": "reasoning"
+    },
+
+    "value": {
+        "reason": "choices/0/finish_reason",
+        "reply": "choices/0/message",
+        "call": "choices/0/message/tool_calls",
+        "error": ["error/metadata/raw", "error/message", "choices/0/error/message", "error", "message"]
+    },
+
+    "usage": {
+        "input": "usage/prompt_tokens",
+        "cache": "usage/prompt_tokens_details/cached_tokens",
+        "output": "usage/completion_tokens"
+    },
+
+    "cache_in_input": true,
+
+    "action": {
+        "stop": "stop",
+        "content_filter": "stop",
+        "length": "resume",
+        "tool_calls": "tool"
+    },
+
+    "call": {
+        "id": "id",
+        "name": "function/name",
+        "argument": "function/arguments",
+        "type": "function",
+        "argument_encode": true
+    },
+
+    "synthetic": {
+        "role": "assistant",
+        "content": "%text%",
+        "tool_calls": "%call%"
+    },
+
+    "result": {
+        "block": {
+            "role": "tool",
+            "tool_call_id": "%id%",
+            "content": "%content%"
+        },
+        "part": {
+            "response": 16777216,
+            "text": {
+                "type": "text",
+                "text": "%text%"
+            },
+            "binary": [
+                {
+                    "mime": "/^image\\//",
+                    "block": {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": "data:%mime%;base64,%data%"
+                        }
+                    }
+                },
+                {
+                    "mime": "/^audio\\/(x-)?wav$/",
+                    "block": {
+                        "type": "input_audio",
+                        "input_audio": {
+                            "data": "%data%",
+                            "format": "wav"
+                        }
+                    }
+                },
+                {
+                    "mime": "/^audio\\/mpeg$/",
+                    "block": {
+                        "type": "input_audio",
+                        "input_audio": {
+                            "data": "%data%",
+                            "format": "mp3"
+                        }
+                    }
+                },
+                {
+                    "mime": "/^audio\\/(mp4|m4a|x-m4a)$/",
+                    "block": {
+                        "type": "input_audio",
+                        "input_audio": {
+                            "data": "%data%",
+                            "format": "m4a"
+                        }
+                    }
+                },
+                {
+                    "mime": "/^audio\\//",
+                    "block": {
+                        "type": "input_audio",
+                        "input_audio": {
+                            "data": "%data%",
+                            "format": "%subtype%"
+                        }
+                    }
+                },
+                {
+                    "mime": "/^video\\//",
+                    "block": {
+                        "type": "video_url",
+                        "video_url": {
+                            "url": "data:%mime%;base64,%data%"
+                        }
+                    }
+                },
+                {
+                    "mime": "/./",
+                    "block": {
+                        "type": "file",
+                        "file": {
+                            "[filename]": "%uri%",
+                            "file_data": "data:%mime%;base64,%data%"
+                        }
+                    }
+                }
+            ],
+            "inspect": [
+                {
+                    "type": "image_url",
+                    "address": "image_url/url",
+                    "description": "Image by URL: {\"type\":\"image_url\",\"image_url\":{\"url\":\"https://...\"}}"
+                },
+                {
+                    "type": "video_url",
+                    "address": "video_url/url",
+                    "default": {"video_url/processing": "agentic"},
+                    "description": "Video by URL. YouTube links work only with Gemini models: {\"type\":\"video_url\",\"video_url\":{\"url\":\"https://...\"}}. With `\"processing\":\"agentic\"` (default), Gemini reads parts as needed. Use `\"processing\":\"static\"` for videos known to be short: {\"type\":\"video_url\",\"video_url\":{\"url\":\"https://...\",\"processing\":\"static\"}}"
+                }
+            ],
+            "attach": {
+                "role": "user",
+                "content": "%content%"
+            }
+        }
+    },
+
+    "compact": {
+        "binary": "content"
+    },
+
+    "system": {
+        "role": "system",
+        "content": "%system%"
+    },
+
+    "default": {
+        "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+        "max_tokens": 16384
+    },
+
+    "capability": {
+        "url": "https://openrouter.ai/api/v1/models/%model%/endpoints",
+        "list": ["data/endpoints/*/supported_parameters/*", "data/architecture/output_modalities/*"],
+        "field": {
+            "max_tokens": "max_tokens",
+            "temperature": "temperature",
+            "reasoning": "reasoning",
+            "tools": "tools",
+            "modalities": "image",
+            "image_config": "image",
+            "text": "text"
+        }
+    },
+
+    "required": [
+        "model",
+        "api_key"
+    ],
+
+    "prefill": false,
+    "reasoning_replay": false,
+    "reasoning_clear": {
+        "key": ["reasoning", "reasoning_details", "reasoning_content"]
+    },
+    "overflow": "/(?<![a-z])(context|length|prompt|request|token|window)(?![a-z]).*(?<![a-z])(allowed|bound|exceed|exhaust|limit|max|overflow|too long)|(?<![a-z])max(imum)?(?![a-z]).*(?<![a-z])(context|length|token)(?![a-z])/i",
+    "retry": "/overload|temporar|try again later|rate.?limit|slow.?down|unavailable|capacity|busy|provider returned error|HTTP (429|5\\d\\d)/i"
+}
