@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <filter id="invert" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" result="opaque" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1"/>
+    <feColorMatrix in="opaque" result="r-only" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 1 0"/>
+    <feColorMatrix in="opaque" result="g-only" type="matrix" values="0 1 0 0 0  0 1 0 0 0  0 1 0 0 0  0 0 0 1 0"/>
+    <feColorMatrix in="opaque" result="b-only" type="matrix" values="0 0 1 0 0  0 0 1 0 0  0 0 1 0 0  0 0 0 1 0"/>
+    <feBlend in="r-only" in2="g-only" mode="lighten" result="max-rg"/>
+    <feBlend in="max-rg" in2="b-only" mode="lighten" result="max-rgb"/>
+    <feBlend in="r-only" in2="g-only" mode="darken" result="min-rg"/>
+    <feBlend in="min-rg" in2="b-only" mode="darken" result="min-rgb"/>
+    <feComposite in="max-rgb" in2="min-rgb" operator="arithmetic" k2="0.5" k3="0.5" result="mid"/>
+    <feComponentTransfer in="mid" result="mid-inverted">
+      <feFuncR type="linear" slope="-1" intercept="1"/>
+      <feFuncG type="linear" slope="-1" intercept="1"/>
+      <feFuncB type="linear" slope="-1" intercept="1"/>
+    </feComponentTransfer>
+    <feComposite in="opaque" in2="mid-inverted" operator="arithmetic" k2="1" k3="2" k4="-1" result="colored"/>
+    <feComposite in="colored" in2="SourceGraphic" operator="in"/>
+  </filter>
+</svg>
